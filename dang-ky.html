@@ -66,8 +66,8 @@ function themHv() {
   dem++; const d = document.createElement('div'); d.className = 'hv';
   d.innerHTML = '<h3>Học viên</h3>' + (dem > 1 ? '<button type="button" class="xoa">Xóa</button>' : '') +
     '<label>Họ và tên *</label><input class="ten" autocomplete="off">' +
-    '<div class="row"><div><label>Chức vụ</label><input class="cv" placeholder="VD: Nhân viên bán hàng"></div><div><label>Số điện thoại *</label><input class="sdt" inputmode="numeric"></div></div>' +
-    '<label>Ăn trưa</label><select class="an"><option>Có</option><option>Không</option></select>';
+    '<div class="row"><div><label>Email *</label><input class="em" type="email" inputmode="email" autocomplete="off"></div><div><label>Số điện thoại *</label><input class="sdt" inputmode="numeric"></div></div>' +
+    '<label>Chức vụ *</label><input class="cv" placeholder="VD: Nhân viên bán hàng">';
   const x = d.querySelector('.xoa'); if (x) x.onclick = () => { d.remove(); danhSo(); };
   $('dsHv').appendChild(d); danhSo();
 }
@@ -75,11 +75,17 @@ function danhSo() { document.querySelectorAll('.hv h3').forEach((h, i) => h.text
 $('them').onclick = themHv; themHv();
 $('f').onsubmit = async (e) => {
   e.preventDefault(); const loi = $('loi'); loi.classList.add('hidden');
-  const nguoi = [...document.querySelectorAll('.hv')].map((d) => ({ ten: d.querySelector('.ten').value.trim(), chucVu: d.querySelector('.cv').value.trim(), sdt: d.querySelector('.sdt').value.replace(/\D/g, ''), anTrua: d.querySelector('.an').value })).filter((n) => n.ten);
+  const nguoi = [...document.querySelectorAll('.hv')].map((d) => ({ ten: d.querySelector('.ten').value.trim(), chucVu: d.querySelector('.cv').value.trim(), sdt: d.querySelector('.sdt').value.replace(/\D/g, ''), email: d.querySelector('.em').value.trim() })).filter((n) => n.ten || n.email || n.sdt || n.chucVu);
   const bao = (t) => { loi.textContent = t; loi.classList.remove('hidden'); };
   if (!$('daiLy').value) return bao('Vui lòng chọn đại lý.');
   if (!nguoi.length) return bao('Vui lòng nhập ít nhất 1 học viên.');
-  const sai = nguoi.find((n) => !/^0\d{9}$/.test(n.sdt)); if (sai) return bao('Số điện thoại của ' + sai.ten + ' chưa đúng (10 số, bắt đầu bằng 0).');
+  for (const [i, n] of nguoi.entries()) {
+    const ai = 'Học viên ' + (i + 1) + (n.ten ? ' (' + n.ten + ')' : '');
+    if (n.ten.length < 2) return bao(ai + ': vui lòng nhập họ và tên.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(n.email)) return bao(ai + ': email chưa đúng.');
+    if (!/^0\d{9}$/.test(n.sdt)) return bao(ai + ': số điện thoại chưa đúng (10 số, bắt đầu bằng 0).');
+    if (n.chucVu.length < 2) return bao(ai + ': vui lòng nhập chức vụ.');
+  }
   const nut = $('gui'); nut.disabled = true; nut.textContent = 'ĐANG GỬI…';
   try {
     const r = await fetch(API_URL, { method: 'POST', credentials: 'omit', body: JSON.stringify({ action: 'dangKy', dk: { daiLy: $('daiLy').value, lienHe: $('lienHe').value, sdtLienHe: $('sdtLienHe').value, ghiChu: $('ghiChu').value, nguoi } }) });
