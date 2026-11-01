@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Đăng ký đào tạo 06/11/2026 · PALFINGER | VIPEC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#003C7F;--navy9:#0C163A;--n50:#F3F9FF;--red:#C51F30;--red50:#FFF5F6;--ink:#1A1A1A;--muted:#666;--line:#D7D7D7;--ok:#009739}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#EEF3F9;color:var(--ink);font-family:Montserrat,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit}
+.top{background:var(--navy9)}.top .in{max-width:760px;margin:0 auto;padding:14px 16px}.top img{height:26px;display:block}
+main{max-width:760px;margin:0 auto;padding:20px 16px 80px}
+.card{background:#fff;border:1px solid var(--line);padding:22px;position:relative;margin-bottom:16px}
+.flag{position:absolute;top:0;left:0;border-top:26px solid var(--red);border-right:26px solid transparent}
+.kick{font-size:12px;font-weight:700;letter-spacing:2px;color:var(--red);text-transform:uppercase}
+h1{font-size:24px;line-height:1.25;color:var(--navy);font-weight:800;margin:8px 0}
+.info{font-size:14px;line-height:1.7;color:#333}.info b{color:var(--navy)}
+label{display:block;font-size:13px;font-weight:700;color:var(--navy);margin:14px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);background:#fff;font-size:16px;border-radius:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--navy);border-color:var(--navy)}
+.hv{border:1px solid var(--line);background:var(--n50);padding:14px;margin-top:12px;position:relative}
+.hv h3{font-size:14px;color:var(--navy)}
+.hv .xoa{position:absolute;top:10px;right:10px;background:none;color:var(--red);font-weight:700;font-size:13px;cursor:pointer;border:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+.btn{display:block;width:100%;padding:15px;border:0;background:var(--red);color:#fff;font-weight:800;font-size:16px;letter-spacing:1px;cursor:pointer;margin-top:18px}
+.btn2{background:#fff;color:var(--navy);border:1px dashed var(--navy);padding:11px;width:100%;font-weight:700;cursor:pointer;margin-top:12px}
+.loi{background:var(--red50);color:var(--red);padding:12px;margin-top:14px;font-size:14px;font-weight:600}
+.xong{text-align:center;padding:30px 10px}.xong .ok{font-size:48px;color:var(--ok)}.xong h2{color:var(--navy);margin:10px 0}
+.hidden{display:none}
+.chan{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><img src="logo.png" alt="VIPEC | PALFINGER"></div></div>
+<main>
+  <div class="card"><span class="flag"></span>
+    <div class="kick">Đăng ký tham dự</div>
+    <h1>Đào tạo sản phẩm xe JAC gắn cẩu gập PALFINGER</h1>
+    <div class="info"><b>Thời gian:</b> 13h00 – 17h00, Thứ Sáu, 06/11/2026<br><b>Địa điểm:</b> Mekong Auto – 165 Lê Lợi, QL91, khóm Hòa Phú 3, xã An Châu, An Giang<br><b>Hạn đăng ký:</b> chậm nhất Thứ Năm, 05/11/2026</div>
+  </div>
+  <form id="f" class="card" novalidate>
+    <label for="daiLy">Đại lý *</label>
+    <select id="daiLy" required><option value="">– Chọn đại lý –</option><option>Ô tô Quốc Bảo (Đồng Tháp)</option><option>Mekong Auto (An Giang)</option></select>
+    <div class="row">
+      <div><label for="lienHe">Người liên hệ của đại lý</label><input id="lienHe" autocomplete="name"></div>
+      <div><label for="sdtLienHe">SĐT liên hệ</label><input id="sdtLienHe" inputmode="numeric" autocomplete="tel"></div>
+    </div>
+    <div id="dsHv"></div>
+    <button type="button" class="btn2" id="them">+ Thêm học viên</button>
+    <label for="ghiChu">Ghi chú (nếu có)</label>
+    <textarea id="ghiChu" rows="2"></textarea>
+    <div id="loi" class="loi hidden"></div>
+    <button class="btn" id="gui" type="submit">GỬI ĐĂNG KÝ</button>
+    <p class="chan">Thông tin chỉ dùng để tổ chức khóa học và cấp chứng nhận. Liên hệ: Kim Thoa – 0934 115 593</p>
+  </form>
+  <div id="xong" class="card xong hidden"><div class="ok">✓</div><h2>Đã nhận đăng ký</h2><p id="xongTxt"></p><p class="chan">Hẹn gặp anh chị chiều Thứ Sáu, 06/11/2026 tại Mekong Auto.</p></div>
+</main>
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbwEovKdOKtTAuCeZoTFa_kafminB9MVTsbv2rWXqg_mrqYMKmlJjlhfABbszEWXmJB0/exec';
+const $ = (id) => document.getElementById(id);
+let dem = 0;
+function themHv() {
+  dem++; const d = document.createElement('div'); d.className = 'hv';
+  d.innerHTML = '<h3>Học viên</h3>' + (dem > 1 ? '<button type="button" class="xoa">Xóa</button>' : '') +
+    '<label>Họ và tên *</label><input class="ten" autocomplete="off">' +
+    '<div class="row"><div><label>Chức vụ</label><input class="cv" placeholder="VD: Nhân viên bán hàng"></div><div><label>Số điện thoại *</label><input class="sdt" inputmode="numeric"></div></div>' +
+    '<label>Ăn trưa</label><select class="an"><option>Có</option><option>Không</option></select>';
+  const x = d.querySelector('.xoa'); if (x) x.onclick = () => { d.remove(); danhSo(); };
+  $('dsHv').appendChild(d); danhSo();
+}
+function danhSo() { document.querySelectorAll('.hv h3').forEach((h, i) => h.textContent = 'Học viên ' + (i + 1)); }
+$('them').onclick = themHv; themHv();
+$('f').onsubmit = async (e) => {
+  e.preventDefault(); const loi = $('loi'); loi.classList.add('hidden');
+  const nguoi = [...document.querySelectorAll('.hv')].map((d) => ({ ten: d.querySelector('.ten').value.trim(), chucVu: d.querySelector('.cv').value.trim(), sdt: d.querySelector('.sdt').value.replace(/\D/g, ''), anTrua: d.querySelector('.an').value })).filter((n) => n.ten);
+  const bao = (t) => { loi.textContent = t; loi.classList.remove('hidden'); };
+  if (!$('daiLy').value) return bao('Vui lòng chọn đại lý.');
+  if (!nguoi.length) return bao('Vui lòng nhập ít nhất 1 học viên.');
+  const sai = nguoi.find((n) => !/^0\d{9}$/.test(n.sdt)); if (sai) return bao('Số điện thoại của ' + sai.ten + ' chưa đúng (10 số, bắt đầu bằng 0).');
+  const nut = $('gui'); nut.disabled = true; nut.textContent = 'ĐANG GỬI…';
+  try {
+    const r = await fetch(API_URL, { method: 'POST', credentials: 'omit', body: JSON.stringify({ action: 'dangKy', dk: { daiLy: $('daiLy').value, lienHe: $('lienHe').value, sdtLienHe: $('sdtLienHe').value, ghiChu: $('ghiChu').value, nguoi } }) });
+    const j = await r.json(); if (!j.ok) throw new Error(j.loi || 'Có lỗi, vui lòng thử lại.');
+    $('f').classList.add('hidden'); $('xong').classList.remove('hidden');
+    $('xongTxt').textContent = j.data.daiLy + ' – ' + j.data.soNguoi + ' học viên. VIPEC đã nhận thông tin.';
+  } catch (err) { bao(err.message === 'Failed to fetch' ? 'Mất kết nối mạng, vui lòng thử lại.' : err.message); nut.disabled = false; nut.textContent = 'GỬI ĐĂNG KÝ'; }
+};
+</script>
+</body>
+</html>
