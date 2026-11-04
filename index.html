@@ -318,7 +318,7 @@ window.google = { script: { get run() { let ok = () => {}, fail = () => {}; cons
     $('rsBadge').textContent = k.dat ? 'ĐẠT' : 'CHƯA ĐẠT'; $('rsBadge').className = 'badge ' + (k.dat ? 'ok' : 'no');
     $('rsTitle').textContent = k.dat ? 'Chúc mừng ' + k.ten + '!' : 'Cố lên ' + k.ten + '!';
     $('rsTxt').textContent = k.dat
-      ? 'Anh/chị đã hoàn thành khóa đào tạo. Chứng nhận điện tử ở bên dưới – bấm "Lưu / In chứng nhận" để giữ lại. Bản gốc có chữ ký và dấu do VIPEC gửi sau.' + (k.gv2 ? ' Kết quả từ 27/30 câu: đủ điều kiện xét chọn giảng viên đợt 2.' : '')
+      ? 'Anh/chị đã hoàn thành khóa đào tạo. Chứng nhận điện tử ở bên dưới – bấm "Lưu ảnh chứng nhận" để giữ lại. Bản gốc có chữ ký và dấu do VIPEC gửi sau.' + (k.gv2 ? ' Kết quả từ 27/30 câu: đủ điều kiện xét chọn giảng viên đợt 2.' : '')
       : 'Cần đạt từ 25/30 câu để nhận chứng nhận. Kết quả đã gửi về VIPEC. Anh/chị ôn lại các câu dưới đây và làm lại trong vòng 7 ngày (đề sẽ được đổi thứ tự).';
     const w = $('rsWrong'); w.innerHTML = '';
     (k.cauSai || []).forEach((q) => { const d = document.createElement('div'); d.textContent = q; w.appendChild(d); });
@@ -329,10 +329,32 @@ window.google = { script: { get run() { let ok = () => {}, fail = () => {}; cons
       $('cDiem').textContent = k.diem + '/' + k.tong + ' câu'; const [d, m, y] = k.ngay.split('/');
       $('cNgay').textContent = 'Đồng Nai, ngày ' + d + ' tháng ' + m + ' năm ' + y;
       $('certWrap').classList.remove('hidden'); coGian(); requestAnimationFrame(coGian); setTimeout(coGian, 300);
-      const b = document.createElement('button'); b.className = 'btn red'; b.textContent = 'Lưu / In chứng nhận (PDF)'; b.onclick = () => window.print(); a.appendChild(b);
+      // 05/11/2026: mở từ Zalo/Facebook (trình duyệt trong ứng dụng) thì lệnh in bị chặn → thêm "Lưu ảnh chứng nhận" (chụp chứng nhận thành ảnh PNG)
+      const b = document.createElement('button'); b.className = 'btn red'; b.textContent = 'Lưu ảnh chứng nhận'; b.onclick = () => luuAnh(b); a.appendChild(b);
+      if (!/Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\//i.test(navigator.userAgent)) { const p = document.createElement('button'); p.className = 'btn'; p.textContent = 'In / Lưu PDF'; p.onclick = () => window.print(); a.appendChild(p); }
     } else {
       const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Về màn hình đầu'; b.onclick = () => location.reload(); a.appendChild(b);
     }
+  }
+  // Chụp chứng nhận thành ảnh: html2canvas (MIT) tải từ jsDelivr khi cần; ảnh trong chứng nhận đều nhúng sẵn nên chụp được
+  function napThuVien() {
+    return window.html2canvas ? Promise.resolve() : new Promise((ok, loi) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'; s.onload = ok; s.onerror = () => loi(new Error('mạng')); document.head.appendChild(s); });
+  }
+  async function luuAnh(nut) {
+    const cu = nut.textContent; nut.disabled = true; nut.textContent = 'Đang tạo ảnh…';
+    try {
+      await napThuVien(); if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const cv = await html2canvas($('cert'), { scale: 2, backgroundColor: '#ffffff', useCORS: true, width: 1122, height: 793, windowWidth: 1300,
+        onclone: (doc) => { const c = doc.getElementById('cert'); c.style.transform = 'none'; const w = doc.getElementById('certWrap'); w.style.height = 'auto'; w.style.overflow = 'visible'; } });
+      const url = cv.toDataURL('image/png');
+      let o = $('anhCN'); if (!o) { o = document.createElement('div'); o.id = 'anhCN'; o.style.cssText = 'position:fixed;inset:0;background:rgba(12,22,58,.94);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:14px;text-align:center;color:#fff;font-family:Montserrat,Arial,sans-serif'; document.body.appendChild(o); }
+      o.innerHTML = '<div style="font-weight:700;font-size:17px">Nhấn giữ vào ảnh rồi chọn "Lưu ảnh" / "Thêm vào Ảnh"</div>';
+      const im = document.createElement('img'); im.src = url; im.alt = 'Chứng nhận hoàn thành đào tạo'; im.style.cssText = 'max-width:100%;max-height:70vh;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.5)'; o.appendChild(im);
+      const dl = document.createElement('a'); dl.href = url; dl.download = 'Chung nhan dao tao - ' + ($('cTen').textContent || 'hoc vien') + '.png'; dl.textContent = 'Tải ảnh về máy'; dl.className = 'btn red'; dl.style.textDecoration = 'none'; o.appendChild(dl);
+      const dong = document.createElement('button'); dong.className = 'btn'; dong.textContent = 'Đóng'; dong.onclick = () => o.remove(); o.appendChild(dong);
+    } catch (e) {
+      alert('Chưa tạo được ảnh (' + (e && e.message || e) + '). Anh/chị chụp màn hình phần chứng nhận, hoặc mở link bằng Chrome/Safari rồi bấm lại.');
+    } finally { nut.disabled = false; nut.textContent = cu; }
   }
   function coGian() { const w = $('certWrap').clientWidth, k = Math.min(1, w / 1122); $('cert').style.transform = 'scale(' + k + ')'; $('certWrap').style.height = (793 * k) + 'px'; }
   window.addEventListener('resize', () => { if (!$('certWrap').classList.contains('hidden')) coGian(); });
