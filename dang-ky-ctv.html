@@ -108,7 +108,7 @@ fieldset{border:0;margin-top:16px}legend{margin-top:0!important;padding:0}dt{whi
     </div>
     <div class="row">
       <div><label class="l" for="cty">Công ty đang làm việc *</label><input type="text" id="cty" autocomplete="organization"></div>
-      <div><label class="l" for="tinh">Tỉnh/thành phố *</label><input type="text" id="tinh" autocomplete="address-level1"></div>
+      <div><label class="l" for="tinh">Tỉnh/thành phố *</label><select id="tinh"><option value="">– Chọn tỉnh/thành phố –</option><option value="Hà Nội">Hà Nội</option><option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh (gồm Bình Dương, Bà Rịa – Vũng Tàu)</option><option value="An Giang">An Giang (gồm Kiên Giang)</option><option value="Bắc Ninh">Bắc Ninh (gồm Bắc Giang)</option><option value="Cà Mau">Cà Mau (gồm Bạc Liêu)</option><option value="Cao Bằng">Cao Bằng</option><option value="Cần Thơ">Cần Thơ (gồm Sóc Trăng, Hậu Giang)</option><option value="Đà Nẵng">Đà Nẵng (gồm Quảng Nam)</option><option value="Đắk Lắk">Đắk Lắk (gồm Phú Yên)</option><option value="Điện Biên">Điện Biên</option><option value="Đồng Nai">Đồng Nai (gồm Bình Phước)</option><option value="Đồng Tháp">Đồng Tháp (gồm Tiền Giang)</option><option value="Gia Lai">Gia Lai (gồm Bình Định)</option><option value="Hà Tĩnh">Hà Tĩnh</option><option value="Hải Phòng">Hải Phòng (gồm Hải Dương)</option><option value="Huế">Huế</option><option value="Hưng Yên">Hưng Yên (gồm Thái Bình)</option><option value="Khánh Hòa">Khánh Hòa (gồm Ninh Thuận)</option><option value="Lai Châu">Lai Châu</option><option value="Lạng Sơn">Lạng Sơn</option><option value="Lào Cai">Lào Cai (gồm Yên Bái)</option><option value="Lâm Đồng">Lâm Đồng (gồm Đắk Nông, Bình Thuận)</option><option value="Nghệ An">Nghệ An</option><option value="Ninh Bình">Ninh Bình (gồm Hà Nam, Nam Định)</option><option value="Phú Thọ">Phú Thọ (gồm Vĩnh Phúc, Hòa Bình)</option><option value="Quảng Ngãi">Quảng Ngãi (gồm Kon Tum)</option><option value="Quảng Ninh">Quảng Ninh</option><option value="Quảng Trị">Quảng Trị (gồm Quảng Bình)</option><option value="Sơn La">Sơn La</option><option value="Tây Ninh">Tây Ninh (gồm Long An)</option><option value="Thái Nguyên">Thái Nguyên (gồm Bắc Kạn)</option><option value="Thanh Hóa">Thanh Hóa</option><option value="Tuyên Quang">Tuyên Quang (gồm Hà Giang)</option><option value="Vĩnh Long">Vĩnh Long (gồm Bến Tre, Trà Vinh)</option></select></div>
     </div>
     <label class="l" for="lv">Lĩnh vực, công việc hiện tại *</label>
     <select id="lv"><option value="">– Chọn lĩnh vực –</option><option value="Kinh doanh xe tải, xe thương mại.">Kinh doanh xe tải, xe thương mại</option><option value="Kinh doanh xe chuyên dụng, xe gắn cẩu.">Kinh doanh xe chuyên dụng, xe gắn cẩu</option><option value="Thiết bị công nghiệp / Máy móc xây dựng.">Thiết bị công nghiệp / Máy móc xây dựng</option><option value="Cảng biển / Dịch vụ nâng hạ.">Cảng biển / Dịch vụ nâng hạ</option><option value="Khai thác khoáng sản.">Khai thác khoáng sản</option><option value="Vận tải / Logistics.">Vận tải / Logistics</option><option value="Khác">Khác</option></select>
@@ -143,6 +143,8 @@ const $ = (id) => document.getElementById(id);
 const het = () => { $('f').classList.add('hidden'); $('dong').classList.remove('hidden'); };
 if (new Date() >= HAN) het();
 const bao = (id, t) => { $('loi').textContent = t; $('loi').classList.remove('hidden'); const o = $(id); if (o) { o.classList.add('sai'); o.setAttribute('aria-invalid', 'true'); o.focus(); } };
+const tenDu = [...$('tinh').options].map((o) => o.text); // chọn xong chỉ hiện tên tỉnh mới cho khỏi bị cắt chữ
+$('tinh').addEventListener('change', () => [...$('tinh').options].forEach((o, i) => { o.text = o.selected && o.value ? o.value : tenDu[i]; }));
 document.querySelectorAll('input,select').forEach((o) => o.addEventListener('input', () => { o.classList.remove('sai'); o.removeAttribute('aria-invalid'); }));
 $('f').onsubmit = async (e) => {
   e.preventDefault(); $('loi').classList.add('hidden');
@@ -153,7 +155,7 @@ $('f').onsubmit = async (e) => {
   if (!/^0\d{9}$/.test(sdt)) return bao('sdt', 'Số điện thoại chưa đúng: cần 10 số, bắt đầu bằng 0.');
   if (v('em') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('em'))) return bao('em', 'Email chưa đúng. Anh chị sửa lại hoặc để trống.');
   if (v('cty').length < 2) return bao('cty', 'Anh chị vui lòng nhập công ty đang làm việc.');
-  if (v('tinh').length < 2) return bao('tinh', 'Anh chị vui lòng nhập tỉnh/thành phố.');
+  if (!v('tinh')) return bao('tinh', 'Anh chị vui lòng chọn tỉnh/thành phố.');
   if (!v('lv')) return bao('lv', 'Anh chị vui lòng chọn lĩnh vực, công việc hiện tại.');
   if (!$('dy').checked) return bao('dy', 'Anh chị vui lòng đánh dấu ô đồng ý để VIPEC liên hệ và gửi link Zoom.');
   const kenh = document.querySelector('[name=kenh]:checked');
