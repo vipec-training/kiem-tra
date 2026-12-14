@@ -117,6 +117,7 @@ fieldset{border:0;margin-top:16px}legend{margin-top:0!important;padding:0}dt{whi
         <label><input type="radio" name="kenh" value="Facebook"><span>Facebook</span></label>
         <label><input type="radio" name="kenh" value="Tiktok"><span>TikTok</span></label>
         <label><input type="radio" name="kenh" value="Zalo"><span>Zalo</span></label>
+        <label><input type="radio" name="kenh" value="PALFINGER"><span>PALFINGER</span></label>
         <label><input type="radio" name="kenh" value="Bạn bè / Người quen giới thiệu."><span>Bạn bè / Người quen</span></label>
         <label><input type="radio" name="kenh" value="Khác"><span>Khác</span></label>
       </div></fieldset>
@@ -161,7 +162,7 @@ $('f').onsubmit = async (e) => {
   const kenh = document.querySelector('[name=kenh]:checked');
   const d = new URLSearchParams({ 'entry.905213338': v('ten'), 'entry.1297980847': sdt, 'entry.748390411': v('tinh'), 'entry.292460950': v('lv'), 'entry.612088163': v('cty'), 'entry.437434094': 'Tôi đồng ý để VIPEC sử dụng thông tin đã cung cấp nhằm xác nhận đăng ký, liên hệ và gửi thông tin liên quan đến chương trình Cộng tác viên bán cẩu gập.', fvv: '1', pageHistory: '0' });
   if (v('em')) d.set('entry.1093445203', v('em'));
-  if (kenh) d.set('entry.1956888540', kenh.value);
+  if (kenh) d.set('entry.1956888540', kenh.value === 'PALFINGER' ? 'Khác' : kenh.value); // Google Form chưa có lựa chọn PALFINGER
   $('gui').disabled = true; $('gui').textContent = 'Đang gửi…';
   try {
     if (THU) window.__daGui = d.toString();
